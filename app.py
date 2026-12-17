@@ -227,6 +227,9 @@ select_graph = select_graph.update_layout(
     ]
 )
 
+def is_clean(params):
+    return False
+
 app.layout = ddk.App(show_editor=False, theme=constants.theme, children=[
         dcc.Location(id='url', refresh=False),
         dcc.Interval(id='trigger', n_intervals=0, 
@@ -561,97 +564,99 @@ def read_url(trigger):
     url = flask.request.referrer
     parts = urllib.parse.urlparse(url)
     params = urllib.parse.parse_qs(parts.query)
+    if is_clean(params):
+        if 'markers' in params:
+            line_plot_markers = params['markers'][0]
+        
+        if 'platform_code' in params:
+            out_platform_code = params['platform_code'][0]
 
-    if 'markers' in params:
-        line_plot_markers = params['markers'][0]
-    
-    if 'platform_code' in params:
-        out_platform_code = params['platform_code'][0]
+        if 'platform_type' in params:
+            in_platform_type = params['platform_type']
+            out_platform_type = None
+            for p in in_platform_type:
+                if p in platform_color:
+                    if out_platform_type is None:
+                        out_platform_type = []
+                    out_platform_type.append(p)
 
-    if 'platform_type' in params:
-        in_platform_type = params['platform_type']
-        out_platform_type = None
-        for p in in_platform_type:
-            if p in platform_color:
-                if out_platform_type is None:
-                    out_platform_type = []
-                out_platform_type.append(p)
+        
+        if 'color_by' in params:
+            out_color_by = params['color_by'][0]
+            if out_color_by != "platform_type" and out_color_by != "country":
+                out_color_by = None
 
-    
-    if 'color_by' in params:
-        out_color_by = params['color_by'][0]
-        if out_color_by != "platform_type" and out_color_by != "country":
-            out_color_by = None
+        
+        if 'variable' in params:
+            in_variable = params['variable']
+            out_variable = None
+            for v in in_variable:
+                if v in variables:
+                    if out_variable is None:
+                        out_variable = []
+                    out_variable.append(v)
+        
 
-    
-    if 'variable' in params:
-        in_variable = params['variable']
-        out_variable = None
-        for v in in_variable:
-            if v in variables:
-                if out_variable is None:
-                    out_variable = []
-                out_variable.append(v)
-    
-
-    if 'country' in params:
-        in_country = params['country']
-        out_country = []
-        for c in in_country:
-            if c in country_color:
-                out_country.append(c)
+        if 'country' in params:
+            in_country = params['country']
+            out_country = []
+            for c in in_country:
+                if c in country_color:
+                    out_country.append(c)
 
 
-    map_df = db.get_locations()
-    counts_df = db.get_counts()
-    if out_variable is not None:
-        query = ""
-        if isinstance(out_variable, list):
-            if len(out_variable) > 0:
-                for qidx, qvar in enumerate(out_variable):
-                    if qidx == 0:
-                        query = query + qvar + '> 0'
+        map_df = db.get_locations()
+        counts_df = db.get_counts()
+        if out_variable is not None:
+            query = ""
+            if isinstance(out_variable, list):
+                if len(out_variable) > 0:
+                    for qidx, qvar in enumerate(out_variable):
+                        if qidx == 0:
+                            query = query + qvar + '> 0'
+                        else:
+                            query = query + ' or ' + qvar + '> 0'
+            elif isinstance(out_variable, str):
+                query = query + out_variable + '> 0'
+            if len(query) > 1:
+                has_data = counts_df.query(query)
+                map_df = map_df[map_df['platform_code'].isin(has_data['platform_code'])]
+
+        if out_platform_type is not None:
+            if isinstance(out_platform_type, str):
+                map_df = map_df.loc[map_df['platform_type'] == out_platform_type]
+            elif isinstance(out_platform_type, list):
+                query = ''
+                for pi, plat in enumerate(out_platform_type):
+                    if pi == 0:
+                        query = query  + 'platform_type==\''+plat+'\''
                     else:
-                        query = query + ' or ' + qvar + '> 0'
-        elif isinstance(out_variable, str):
-            query = query + out_variable + '> 0'
-        if len(query) > 1:
-            has_data = counts_df.query(query)
-            map_df = map_df[map_df['platform_code'].isin(has_data['platform_code'])]
+                        query = query  + 'or platform_type==\''+plat+'\''
+                if len(query) > 1:
+                    map_df = map_df.query(query)
+        
+        if out_country is not None:
+            if isinstance(out_country, str):
+                map_df = map_df.loc[map_df['country'] == out_country]
+            elif isinstance(out_country, list):
+                query = ''
+                for ci, cntry in enumerate(out_country):
+                    if ci == 0:
+                        query = query  + 'country==\''+cntry+'\''
+                    else:
+                        query = query  + 'or country==\''+cntry+'\''
+                if len(query) > 1:
+                    map_df = map_df.query(query)
+        
+        codes_to_show = pd.unique(map_df['platform_code'])
+        platform_code_options = []
+        codes_to_show.sort()
+        for codey in codes_to_show:
+            platform_code_options.append({'label': codey, 'value': codey})
 
-    if out_platform_type is not None:
-        if isinstance(out_platform_type, str):
-            map_df = map_df.loc[map_df['platform_type'] == out_platform_type]
-        elif isinstance(out_platform_type, list):
-            query = ''
-            for pi, plat in enumerate(out_platform_type):
-                if pi == 0:
-                    query = query  + 'platform_type==\''+plat+'\''
-                else:
-                    query = query  + 'or platform_type==\''+plat+'\''
-            if len(query) > 1:
-                map_df = map_df.query(query)
-    
-    if out_country is not None:
-        if isinstance(out_country, str):
-            map_df = map_df.loc[map_df['country'] == out_country]
-        elif isinstance(out_country, list):
-            query = ''
-            for ci, cntry in enumerate(out_country):
-                if ci == 0:
-                    query = query  + 'country==\''+cntry+'\''
-                else:
-                    query = query  + 'or country==\''+cntry+'\''
-            if len(query) > 1:
-                map_df = map_df.query(query)
-    
-    codes_to_show = pd.unique(map_df['platform_code'])
-    platform_code_options = []
-    codes_to_show.sort()
-    for codey in codes_to_show:
-       platform_code_options.append({'label': codey, 'value': codey})
-
-    return [out_country, out_variable, out_platform_type, out_color_by, platform_code_options, out_platform_code, out_line_marker_setting]
+        return [out_country, out_variable, out_platform_type, out_color_by, platform_code_options, out_platform_code, out_line_marker_setting]
+    else:
+        return no_update
 
 
 @app.callback([
