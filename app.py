@@ -227,8 +227,11 @@ select_graph = select_graph.update_layout(
     ]
 )
 
-def is_clean(params):
+def is_url_clean(params):
     return False
+
+def is_ui_state_clean(ui_state):
+    return false
 
 app.layout = ddk.App(show_editor=False, theme=constants.theme, children=[
         dcc.Location(id='url', refresh=False),
@@ -839,7 +842,9 @@ def set_ui_state(state_in_variable, state_in_platform_type, state_in_country, st
     ],prevent_initial_call=True
 )
 def show_platforms(in_ui_state, map_state):
-    
+    if not is_ui_state_clean(in_ui_state):
+        return [no_update, no_update, 'done']
+
     cones_df = None
     try:
         cones_df = pd.read_csv(cones_url, skiprows=[1])
