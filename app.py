@@ -843,7 +843,8 @@ def set_ui_state(state_in_variable, state_in_platform_type, state_in_country, st
 )
 def show_platforms(in_ui_state, map_state):
     if not is_ui_state_clean(in_ui_state):
-        return [no_update, no_update, 'done']
+        # If it's dirty, give it the default minimal state
+        in_ui_state = {"color_by": "platform_type"}
 
     cones_df = None
     try:
