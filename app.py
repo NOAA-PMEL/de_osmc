@@ -567,7 +567,7 @@ def read_url(trigger):
     url = flask.request.referrer
     parts = urllib.parse.urlparse(url)
     params = urllib.parse.parse_qs(parts.query)
-    if is_clean(params):
+    if is_url_clean(params):
         if 'markers' in params:
             line_plot_markers = params['markers'][0]
         
