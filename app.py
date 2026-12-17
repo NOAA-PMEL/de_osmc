@@ -231,7 +231,7 @@ def is_url_clean(params):
     return False
 
 def is_ui_state_clean(ui_state):
-    return false
+    return False
 
 app.layout = ddk.App(show_editor=False, theme=constants.theme, children=[
         dcc.Location(id='url', refresh=False),
