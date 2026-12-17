@@ -844,7 +844,8 @@ def set_ui_state(state_in_variable, state_in_platform_type, state_in_country, st
 def show_platforms(in_ui_state, map_state):
     if not is_ui_state_clean(in_ui_state):
         # If it's dirty, give it the default minimal state
-        in_ui_state = {"color_by": "platform_type"}
+        print('Setting minimal ui_state')
+        in_ui_state = json.dumps({"color_by": "platform_type", "platform_code": None, "variable":None, "platform_type": None, "country": None})
 
     cones_df = None
     try:
@@ -1037,6 +1038,7 @@ def show_platforms(in_ui_state, map_state):
             location_map.add_trace(cone_map)
     location_map.update_traces(showlegend=True)
     location_map.update_layout(uirevision=ui_revision)
+    print('Returning map...')
     return [location_map, title, 'done']
 
 
