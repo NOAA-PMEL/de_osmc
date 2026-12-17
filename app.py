@@ -656,7 +656,7 @@ def read_url(trigger):
 
         return [out_country, out_variable, out_platform_type, out_color_by, platform_code_options, out_platform_code, out_line_marker_setting]
     else:
-        return no_update
+        return [no_update, no_update, no_update, "platform_type", no_update, no_update, no_update]
 
 
 @app.callback([
