@@ -1,6 +1,6 @@
 dash_enterprise_libraries
 celery
-SQLAlchemy>2.0
+SQLAlchemy>=2.0,<2.1
 click
 dash-design-kit
 gunicorn
