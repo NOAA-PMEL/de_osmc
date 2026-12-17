@@ -601,6 +601,7 @@ def read_url(trigger):
     map_df = db.get_locations()
     url = flask.request.referrer or ""
     params = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+    params = {k: v for k, v in params.items() if k in allowed_parameters}
 
     # Markers
     raw_marker = params.get('markers', [None])[0]
