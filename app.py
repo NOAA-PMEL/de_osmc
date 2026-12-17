@@ -598,7 +598,6 @@ def fetch_info(click, in_info_ui_state):
 ]
 )
 def read_url(trigger):
-    print('running read_URL')
     map_df = db.get_locations()
     url = flask.request.referrer or ""
     params = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
@@ -631,7 +630,6 @@ def read_url(trigger):
     codes_to_show = sorted(map_df['platform_code'].dropna().unique())
     platform_code_options = [{'label': codey, 'value': codey} for codey in codes_to_show]
 
-    print(f'read_URL returning color_by = {out_color_by}')
     return [
         out_country,
         out_variable,
@@ -980,7 +978,6 @@ def show_platforms(in_ui_state, map_state):
             location_map.add_trace(cone_map)
     location_map.update_traces(showlegend=True)
     location_map.update_layout(uirevision=ui_revision)
-    print('Returning map...')
     return [location_map, title, 'done']
 
 
@@ -1008,6 +1005,7 @@ def make_plots(plot_in_ui_state):
 
     if selection_code is None:
          return [select_graph, 'Select a platform from the map or menu...', None, None]
+
 
     plot_df = db.get_data(selection_code)
     subplots = {}
